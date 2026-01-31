@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Jian Yen" />
+
+<meta name="date" content="2026-07-01" />
+
+<title>Including demographic processes in a population model</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Including demographic processes in a
+population model</h1>
+<h4 class="author">Jian Yen</h4>
+<h4 class="date">07/01/2026</h4>
+
+
+
+<div id="demographic-processes" class="section level2">
+<h2>Demographic processes?</h2>
+<p>This is a broad term that could mean many things.
+<code>aae.pop</code> focuses on five main processes:</p>
+<ul>
+<li><p>demographic stochasticity: random variation in the outcomes of
+individual processes (e.g. birth, death), resulting in variation in
+population abundances.</p></li>
+<li><p>environmental stochasticity: random variation in external
+conditions, resulting in variation in the vital rates (i.e., the
+population matrix).</p></li>
+<li><p>density dependence: variation in vital rates or population
+outcomes that depends on the abundance of the population. Density
+dependence can be negative (e.g., due to limited resources) or positive
+(e.g., Allee effects).</p></li>
+<li><p>covariate effects: the influence of covariates on the population
+matrix. In <code>aae.pop</code>, covariate effects are included
+primarily to allow the population matrix to change through time in
+response to external factors (e.g., weather, habitat availability,
+management interventions).</p></li>
+<li><p>additions or removals: any processes that lead to individuals
+being added to or removed from a population. Additions and removals are
+defined broadly but can capture things like population augmentation
+(e.g., stocking or releases of captive-bred individuals) and targeted
+removals (e.g., angling or predation).</p></li>
+</ul>
+<p>Two additional processes, <em>dispersal</em> and <em>interspecific
+interactions</em>, are covered in the <a href="metapopulations.html">Metapopulations</a> and <a href="multiple_species.html">Multiple species</a> vignettes.</p>
+</div>
+<div id="an-aside-masks" class="section level2">
+<h2>An aside: masks</h2>
+<p>The processes above are unlikely to have consistent effects across
+all vital rates or all classes in a population. To deal with this,
+<code>aae.pop</code> is built around a concept of <em>masks</em>. Masks
+are used to select specific elements of the population matrix, and only
+these elements are altered by a given process.</p>
+<p>Masks are paired with functions when defining all of the above
+processes. Masks tell R which cells to target, functions tell R what to
+do to these cells.</p>
+<p>Several helper functions are included to define common masks. These
+include the <code>reproduction</code>, <code>survival</code>, and
+<code>transition</code> regions of the matrix discussed in the <a href="get_started.html">getting started</a> vignette, as well as masks
+to select an entire population matrix (<code>all_cells</code>) or
+abundance vector (<code>all_classes</code>).</p>
+<p>The masks defined in <code>aae.pop</code> return a
+<code>TRUE</code>/<code>FALSE</code> matrix or vector that selects the
+required cells. Masks are defined in this way because
+<code>aae.pop</code> flattens the population matrix in all internal
+calculations, which breaks cell-based subsetting (i.e., the
+<code>[i, j]</code> R notation will not work). It is possible (but not
+advised) to work around this. The discussion <a href="#nomask">below</a>
+introduces one way to work around masks and highlights why this might
+not be a good idea.</p>
+</div>
+<div id="back-to-demographic-processes" class="section level2">
+<h2>Back to demographic processes</h2>
+<div id="a-basic-model" class="section level3">
+<h3>A basic model</h3>
+<p>Let’s start with the basic model used in the <a href="get_started.html">Getting started</a> vignette. This was a Leslie
+matrix with five age classes, with individuals reproducing from ages
+3-5.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>popmat <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">2</span>,    <span class="dv">4</span>,    <span class="dv">7</span>),  <span class="co"># reproduction from 3-5 year olds</span></span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 1 to 2</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="fl">0.45</span>, <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 2 to 3</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="fl">0.70</span>, <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 3 to 4</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="fl">0.85</span>, <span class="dv">0</span>)   <span class="co"># survival from age 4 to 5</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>)</span></code></pre></div>
+<p>This is sufficient to start simulating population dynamics, using the
+<code>dynamics</code> and <code>simulate</code> functions. However,
+adding additional processes requires a few more steps first.</p>
+</div>
+<div id="demographic-stochasticity" class="section level3">
+<h3>Demographic stochasticity</h3>
+<p>Random variation in individual outcomes is a key feature of most
+population models. This variation is most important (and influential)
+when populations are small, so that a few small events (e.g., several
+individuals failing to reproduce) can have a big effect on population
+outcomes.</p>
+<p>Demographic stochasticity will be defined here with a single
+<code>mask</code> and its corresponding <code>function</code>. The
+simplest form of demographic stochasticity in this case is Poisson
+variation around the expected number of individuals in the next
+generation. This can be coded as:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>demostoch_mask <span class="ot">&lt;-</span> <span class="fu">all_classes</span>(popmat) <span class="co"># affects all classes</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>demostoch_fn <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>  <span class="fu">rpois</span>(<span class="fu">length</span>(x), <span class="at">lambda =</span> x)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>}</span></code></pre></div>
+<p>Here, the <code>mask</code> selects all classes in the population
+vector and the <code>function</code> takes this vector <code>x</code>
+and returns random Poisson variates with mean equal to <code>x</code>.
+Note that this function potentially allows the number of surviving
+individuals in a class to exceed the number of available individuals
+because the Poisson distribution does not have an upper bound. A
+workaround for this, using the Binomial distribution, is covered in the
+<a href="beyond_defaults.html">Beyond defaults</a> vignette.</p>
+<p>The <code>mask</code>/<code>function</code> pair can be combined into
+a single object with the <code>demographic_stochasticity</code>
+function.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a>demostoch <span class="ot">&lt;-</span> <span class="fu">demographic_stochasticity</span>(</span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>  <span class="at">masks =</span> demostoch_mask,</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a>  <span class="at">funs =</span> demostoch_fn</span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a>)</span></code></pre></div>
+<p>The resulting <code>demostoch</code> object can be passed directly to
+<code>dynamics</code>, along with the population matrix. In turn, this
+creates a <code>dynamics</code> object that can be used in
+<code>simulate</code>.</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># create population dynamics object</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a>popdyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(popmat, demostoch)</span>
+<span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a></span>
+<span id="cb4-4"><a href="#cb4-4" tabindex="-1"></a><span class="co"># simulate population dynamics</span></span>
+<span id="cb4-5"><a href="#cb4-5" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(popdyn, <span class="at">nsim =</span> <span class="dv">100</span>)</span>
+<span id="cb4-6"><a href="#cb4-6" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" tabindex="-1"></a><span class="co"># plot the population trajectories</span></span>
+<span id="cb4-8"><a href="#cb4-8" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>))</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plot showing 100 simulated trajectories initialised with the same initial conditions. Lines are variable due to demographic stochasticity and range from slightly increasing trajectories to complete extinction." /></p>
+<p>This simple example includes one mask/function pair, but the
+<code>demographic_stochasticity</code> function can chain together as
+many different mask/function pairs as required. In these cases, there
+should be one mask for each function, and the set of masks/functions
+should be passed to <code>demographic_stochasiticity</code> as a list
+(e.g., <code>masks = list(demostoch_mask1, demostoch_mask2)</code>).</p>
+</div>
+<div id="environmental-stochasticity" class="section level3">
+<h3>Environmental Stochasticity</h3>
+<p>Environmental stochasticity will be defined here with two masks and
+their corresponding functions. The simplest form of variation in
+reproduction is Poisson variation around the expected number of new
+individuals. This can be coded as:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a>reproduction_mask <span class="ot">&lt;-</span> <span class="fu">reproduction</span>(popmat, <span class="at">dims =</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>) <span class="co"># only ages 3-5 reproduce</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a>reproduction_fn <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a>  <span class="fu">rpois</span>(<span class="fu">length</span>(x), <span class="at">lambda =</span> x)</span>
+<span id="cb5-4"><a href="#cb5-4" tabindex="-1"></a>}</span></code></pre></div>
+<p>Here, the <code>mask</code> selects the reproductive output of age
+classes 3 to 5 in the population matrix and the <code>function</code>
+takes this vector <code>x</code> and returns random Poisson variates
+with mean equal to <code>x</code>.</p>
+<p>The second <code>mask</code>/<code>function</code> pair will add
+variation in survival outcomes. In this case, a simple form of variation
+is to add or subtract some small value from the survival probabilities.
+This can be coded up as:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a>transition_mask <span class="ot">&lt;-</span> <span class="fu">transition</span>(popmat) <span class="co"># all classes this time</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a>transition_fn <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>  </span>
+<span id="cb6-4"><a href="#cb6-4" tabindex="-1"></a>  <span class="co"># add a random deviation to x</span></span>
+<span id="cb6-5"><a href="#cb6-5" tabindex="-1"></a>  deviation <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="fu">length</span>(x), <span class="at">min =</span> <span class="sc">-</span><span class="fl">0.1</span>, <span class="at">max =</span> <span class="fl">0.1</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" tabindex="-1"></a>  x <span class="ot">&lt;-</span> x <span class="sc">+</span> deviation</span>
+<span id="cb6-7"><a href="#cb6-7" tabindex="-1"></a>  </span>
+<span id="cb6-8"><a href="#cb6-8" tabindex="-1"></a>  <span class="co"># make sure the result isn&#39;t negative or greater than 1</span></span>
+<span id="cb6-9"><a href="#cb6-9" tabindex="-1"></a>  x[x <span class="sc">&lt;</span> <span class="dv">0</span>] <span class="ot">&lt;-</span> <span class="dv">0</span></span>
+<span id="cb6-10"><a href="#cb6-10" tabindex="-1"></a>  x[x <span class="sc">&gt;</span> <span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="dv">1</span></span>
+<span id="cb6-11"><a href="#cb6-11" tabindex="-1"></a>  </span>
+<span id="cb6-12"><a href="#cb6-12" tabindex="-1"></a>  <span class="co"># return the value</span></span>
+<span id="cb6-13"><a href="#cb6-13" tabindex="-1"></a>  x</span>
+<span id="cb6-14"><a href="#cb6-14" tabindex="-1"></a>  </span>
+<span id="cb6-15"><a href="#cb6-15" tabindex="-1"></a>}</span></code></pre></div>
+<p>Here, the <code>mask</code> selects all elements on the sub-diagonal
+of the population matrix, and the <code>function</code> takes some
+vector <code>x</code> and returns a new value with a deviation between
+-0.1 and 0.1. There is one extra check in the function to make sure that
+the new probabilities are still probabilities (i.e., still between 0 and
+1).</p>
+<p>These two <code>mask</code>/<code>function</code> pairs can be
+combined into a single object with the
+<code>environmental_stochasticity</code> function.</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a>envstoch <span class="ot">&lt;-</span> <span class="fu">environmental_stochasticity</span>(</span>
+<span id="cb7-2"><a href="#cb7-2" tabindex="-1"></a>  <span class="at">masks =</span> <span class="fu">list</span>(reproduction_mask, transition_mask),</span>
+<span id="cb7-3"><a href="#cb7-3" tabindex="-1"></a>  <span class="at">funs =</span> <span class="fu">list</span>(reproduction_fn, transition_fn)</span>
+<span id="cb7-4"><a href="#cb7-4" tabindex="-1"></a>)</span></code></pre></div>
+<p>The resulting <code>envstoch</code> object can be passed directly to
+<code>dynamics</code>, along with the population matrix. In turn, this
+creates a <code>dynamics</code> object that can be used in
+<code>simulate</code>.</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="co"># create population dynamics object</span></span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a>popdyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(popmat, envstoch)</span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" tabindex="-1"></a><span class="co"># simulate population dynamics</span></span>
+<span id="cb8-5"><a href="#cb8-5" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(popdyn, <span class="at">nsim =</span> <span class="dv">100</span>)</span>
+<span id="cb8-6"><a href="#cb8-6" tabindex="-1"></a></span>
+<span id="cb8-7"><a href="#cb8-7" tabindex="-1"></a><span class="co"># plot the population trajectories</span></span>
+<span id="cb8-8"><a href="#cb8-8" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>))</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plot showing 100 simulated trajectories initialised with the same initial conditions. Lines are variable due to environmental stochasticity and range from slightly increasing trajectories to slightly decreasing." /></p>
+<p>It is easy to include both environmental and demographic
+stochasticity in the same model. The <code>dynamics</code> call simply
+needs both <code>envstoch</code> and <code>demostoch</code> objects.
+This is a case where the <code>update</code> function comes in handy.
+Rather than re-defining the population dynamics object, the existing
+version of <code>popdyn</code> (which included <code>popmat</code> and
+<code>envstoch</code>) can simply be updated to include
+<code>demostoch</code>:</p>
+<div class="sourceCode" id="cb9"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="co"># update population dynamics object</span></span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a>popdyn <span class="ot">&lt;-</span> <span class="fu">update</span>(popdyn, demostoch)</span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a></span>
+<span id="cb9-4"><a href="#cb9-4" tabindex="-1"></a><span class="co"># simulate population dynamics</span></span>
+<span id="cb9-5"><a href="#cb9-5" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(popdyn, <span class="at">nsim =</span> <span class="dv">100</span>)</span>
+<span id="cb9-6"><a href="#cb9-6" tabindex="-1"></a></span>
+<span id="cb9-7"><a href="#cb9-7" tabindex="-1"></a><span class="co"># plot the population trajectories</span></span>
+<span id="cb9-8"><a href="#cb9-8" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>))</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plot showing 100 simulated trajectories initialised with the same initial conditions. Lines are variable due to environmental and demographic stochasticity and range from slightly increasing trajectories to complete extinction." /></p>
+</div>
+<div id="density-dependence" class="section level3">
+<h3>Density dependence</h3>
+<p>Density dependence occurs when vital rates or individual outcomes
+depend on population abundance. The most common form of density
+dependence in population ecology is <em>negative density
+dependence</em>, that is, a reduction in vital rates with increases in
+population abundance. Negative density dependence is typically observed
+as changes in reproduction due to, for example, increased competition
+for resources resulting in high mortality of new individuals.</p>
+<p>Density dependence can be included in exactly the same way as
+environmental stochasticity: a <code>mask</code> tells R which cells in
+the population matrix are affected by abundances and a
+<code>function</code> tells R what to do with these cells. In this case,
+the <code>function</code> is passed the vital rates as well as the
+vector of abundances in each population class.</p>
+<p><code>aae.pop</code> has pre-defined functions for two common forms
+of density dependence: the <em>Ricker</em> model and the
+<em>Beverton-Holt</em> model. The Ricker model assumes that mortality
+rates of new individuals are proportional to adult population size due
+to <em>scramble competition</em> (equal division of resources). The
+Beverton-Holt model assumes that mortality rates of new individuals are
+linearly dependent on the number of individuals due to <em>contest
+competition</em> (unequal division of resources). Importantly, the
+Ricker model is <em>overcompensatory</em>, which means it can increase
+mortality rates to the point of complete mortality. This does not occur
+under the Beverton-Holt model.</p>
+<p>In <code>aae.pop</code>, both models are specified with two
+parameters: <code>k</code>, that represents the <em>carrying
+capacity</em> of the population; and <code>theta</code>, which
+represents the strength of density dependence. <code>theta</code>
+re-scales population sizes, so is mathematically equivalent to adjusting
+<code>k</code> (e.g., <code>theta = 0.5; k = k</code> and
+<code>theta = 1; k = 2 * k</code> will give the same outcome). Both
+functions include one extra argument, <code>exclude</code>, which allows
+estimates of carrying capacity to be defined for a subset of population
+classes (e.g., adult abundances only). A Ricker model can be specified
+as follows:</p>
+<div class="sourceCode" id="cb10"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="co"># specify a Ricker model for density dependence</span></span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>dd <span class="ot">&lt;-</span> <span class="fu">density_dependence</span>(</span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="at">masks =</span> <span class="fu">reproduction</span>(popmat, <span class="at">dims =</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>), <span class="co"># only adults reproduce</span></span>
+<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="at">funs =</span> <span class="fu">ricker</span>(<span class="at">k =</span> <span class="dv">40</span>, <span class="at">exclude =</span> <span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>)      <span class="co"># set k based on adult abundances</span></span>
+<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>)</span>
+<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a></span>
+<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a><span class="co"># update the population dynamics object to include density dependence</span></span>
+<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a>popdyn <span class="ot">&lt;-</span> <span class="fu">update</span>(popdyn, dd)</span>
+<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a></span>
+<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a><span class="co"># simulate population dynamics</span></span>
+<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(popdyn, <span class="at">nsim =</span> <span class="dv">100</span>)</span>
+<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a></span>
+<span id="cb10-13"><a href="#cb10-13" tabindex="-1"></a><span class="co"># plot the population trajectories</span></span>
+<span id="cb10-14"><a href="#cb10-14" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>))</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plot showing 100 simulated trajectories initialised with the same initial conditions. Lines are variable due to density dependence and environmental and demographic stochasticity and range from slightly decreasing trajectories to complete extinction." /></p>
+<p>Density dependence can take many other forms. These forms may include
+positive density dependence (e.g., Allee effects) or may affect adult
+abundances as well as reproduction. The next section introduces an
+example of the latter.</p>
+</div>
+<div id="a-different-form-of-density-dependence" class="section level3">
+<h3>A different form of density dependence</h3>
+<p>Density dependence is most commonly assumed to affect only the new
+individuals entering the population. However, it is possible that
+density dependence also affects adults, for example, when high
+abundances limit access to suitable habitat. Effects on adult survival
+could be modelled using the approach outlined in the previous section,
+with <code>transition</code> or <code>survival</code> masks alongside
+the <code>reproduction</code> mask.</p>
+<p>An alternative approach is to model density dependence through its
+direct effects on population abundances. Although not linked directly to
+vital rates (e.g., survival), this approach can be easier to implement
+and can capture processes that do not directly affect vital rates, such
+as fishing, hunting, or logging.</p>
+<p>The <code>add_remove_pre</code> and <code>add_remove_post</code>
+functions can be used to define this form of density dependence
+(<code>_pre</code>: before reproduction; <code>_post</code>: after
+reproduction). These functions are described in more detail below and
+replace the now-deprecated <code>density_dependence_n</code> function.
+In this case, the <code>mask</code> needs to select the relevant classes
+in the population, and the <code>function</code> takes only one
+argument, the vector of population abundances. This approach can be
+implemented as follows:</p>
+<div class="sourceCode" id="cb11"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="co"># specify density dependence that removes 10 % of adults in each generation</span></span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>dd_n <span class="ot">&lt;-</span> <span class="fu">add_remove_post</span>(</span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="at">masks =</span> <span class="fu">all_classes</span>(popmat, <span class="at">dims =</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>), <span class="co"># want to focus on adults</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="at">funs =</span> <span class="cf">function</span>(n) <span class="fl">0.9</span> <span class="sc">*</span> n               <span class="co"># define in-line function to return</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="co">#   90 % of adult population</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>)</span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="co"># create a new population dynamics object</span></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a>popdyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(popmat, envstoch, demostoch, dd_n)</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="co"># simulate population dynamics</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(popdyn, <span class="at">nsim =</span> <span class="dv">100</span>)</span>
+<span id="cb11-13"><a href="#cb11-13" tabindex="-1"></a></span>
+<span id="cb11-14"><a href="#cb11-14" tabindex="-1"></a><span class="co"># plot the population trajectories</span></span>
+<span id="cb11-15"><a href="#cb11-15" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>))</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plot showing 100 simulated trajectories initialised with the same initial conditions. Lines are variable due to environmental and demographic stochasticity and removals from the population and range from slightly decreasing trajectories to complete extinction." /></p>
+</div>
+<div id="covariates" class="section level3">
+<h3>Covariates</h3>
+<p>Population dynamics often depend on external factors
+(<code>covariates</code>, here). <code>aae.pop</code> uses the
+<code>mask</code>/<code>function</code> approach described above to
+include the effects of covariates on vital rates. The
+<code>function</code> takes the vital rates as the first argument,
+followed by any arguments required to specify covariate values or their
+effects. An example illustrates this most clearly:</p>
+<div class="sourceCode" id="cb12"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="co"># set up 20 years of covariates, such as proportion of available nesting sites</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a>nesting <span class="ot">&lt;-</span> <span class="fu">runif</span>(<span class="dv">20</span>, <span class="at">min =</span> <span class="fl">0.5</span>, <span class="at">max =</span> <span class="fl">1.0</span>)    <span class="co"># 50 % to 100 % of total sites available in each year</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="co"># define the mask</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a>covar_mask <span class="ot">&lt;-</span> <span class="fu">reproduction</span>(popmat, <span class="at">dims =</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>)  <span class="co"># assume nesting sites only affect reproduction</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="co"># define a function that links vital rates to the covariates</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="co">#   (dots to soak up any extra arguments passed to other functions)</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a>covar_fn <span class="ot">&lt;-</span> <span class="cf">function</span>(x, nests, ...) {</span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a>  x <span class="sc">*</span> nests    <span class="co"># really simple function, assume the proportion of successful reproduction</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a>  <span class="co">#   attempts is equal to the proportion of nests</span></span>
+<span id="cb12-12"><a href="#cb12-12" tabindex="-1"></a>}</span>
+<span id="cb12-13"><a href="#cb12-13" tabindex="-1"></a></span>
+<span id="cb12-14"><a href="#cb12-14" tabindex="-1"></a><span class="co"># combine this into a covariates term</span></span>
+<span id="cb12-15"><a href="#cb12-15" tabindex="-1"></a>covs <span class="ot">&lt;-</span> <span class="fu">covariates</span>(covar_mask, covar_fn)</span>
+<span id="cb12-16"><a href="#cb12-16" tabindex="-1"></a></span>
+<span id="cb12-17"><a href="#cb12-17" tabindex="-1"></a><span class="co"># create population dynamics object (without density dependence)</span></span>
+<span id="cb12-18"><a href="#cb12-18" tabindex="-1"></a>popdyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(popmat, envstoch, demostoch, covs)</span>
+<span id="cb12-19"><a href="#cb12-19" tabindex="-1"></a></span>
+<span id="cb12-20"><a href="#cb12-20" tabindex="-1"></a><span class="co"># simulate population dynamics</span></span>
+<span id="cb12-21"><a href="#cb12-21" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(</span>
+<span id="cb12-22"><a href="#cb12-22" tabindex="-1"></a>  popdyn,</span>
+<span id="cb12-23"><a href="#cb12-23" tabindex="-1"></a>  <span class="at">nsim =</span> <span class="dv">100</span>,</span>
+<span id="cb12-24"><a href="#cb12-24" tabindex="-1"></a>  <span class="at">args =</span> <span class="fu">list</span>(<span class="at">covariates =</span> <span class="fu">format_covariates</span>(nesting))</span>
+<span id="cb12-25"><a href="#cb12-25" tabindex="-1"></a>)</span>
+<span id="cb12-26"><a href="#cb12-26" tabindex="-1"></a></span>
+<span id="cb12-27"><a href="#cb12-27" tabindex="-1"></a><span class="co"># plot the population trajectories</span></span>
+<span id="cb12-28"><a href="#cb12-28" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>))</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plot showing 100 simulated trajectories initialised with the same initial conditions. Lines are variable due to environmental and demographic stochasticity and a nesting covariate and range from slightly decreasing trajectories to complete extinction." /></p>
+<p>Specifying a <code>covariates</code> term does not automatically
+include covariates in the model. Note that the <code>nesting</code>
+variable also had to be passed to <code>simulate</code> via the
+<code>args</code> argument. The reason for this is that it allows a
+single population dynamics object (<code>popdyn</code>, above) to be
+used with multiple different sets of covariates, without re-compiling
+the <code>dynamics</code> object each time.</p>
+<p>The <code>format_covariates</code> function is included to format
+covariate values into a list with one element per time step. These
+formatted covariates can be combined with static covariates by collating
+everything into a super-list:</p>
+<div class="sourceCode" id="cb13"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(</span>
+<span id="cb13-2"><a href="#cb13-2" tabindex="-1"></a>  popdyn,</span>
+<span id="cb13-3"><a href="#cb13-3" tabindex="-1"></a>  <span class="at">nsim =</span> <span class="dv">100</span>,</span>
+<span id="cb13-4"><a href="#cb13-4" tabindex="-1"></a>  <span class="at">args =</span> <span class="fu">list</span>(</span>
+<span id="cb13-5"><a href="#cb13-5" tabindex="-1"></a>    <span class="at">covariates =</span> <span class="fu">c</span>(</span>
+<span id="cb13-6"><a href="#cb13-6" tabindex="-1"></a>      <span class="fu">format_covariates</span>(nesting),</span>
+<span id="cb13-7"><a href="#cb13-7" tabindex="-1"></a>      <span class="fu">list</span>(<span class="at">static_argument1 =</span> <span class="fl">0.05</span>),</span>
+<span id="cb13-8"><a href="#cb13-8" tabindex="-1"></a>      <span class="fu">list</span>(<span class="at">static_argument2 =</span> <span class="dv">100</span>)</span>
+<span id="cb13-9"><a href="#cb13-9" tabindex="-1"></a>    )</span>
+<span id="cb13-10"><a href="#cb13-10" tabindex="-1"></a>  )</span>
+<span id="cb13-11"><a href="#cb13-11" tabindex="-1"></a>)</span></code></pre></div>
+<p><code>aae.pop</code> assumes that at least one argument to
+<code>covariates</code> changes through time, so a consequence of
+specifying covariates is that the vector/matrix of covariates determines
+the number of simulated time steps (<code>n_time</code>). In the above
+example, there were 20 values of <code>nesting</code>, which translates
+to 21 time steps (initial condition plus 20 updates).</p>
+<p>It is assumed that covariates will be passed as a list with one
+element for each time step. More complex <code>covariate</code> terms
+are possible, such as a combination of static and dynamic arguments or
+functions that specify arguments based on the current state of the
+population. These terms can be passed to <code>simulate</code> via the
+<code>args</code> argument (see help files for
+<code>format_covariates</code> for examples).</p>
+</div>
+<div id="fine-grained-control-of-covariate-effects" class="section level3">
+<h3>Fine-grained control of covariate effects</h3>
+<p>Simulated populations can include The default <code>covariates</code>
+terms are applied consistently to all replicate trajectories. In some
+cases, it may be useful to specify covariate effects specific to each
+trajectory. The <code>replicated_covariates</code> process is included
+to address this situation, and allows covariate functions to act on the
+full vector of vital rates with replicate-specific arguments and
+effects.</p>
+<p>The simplest way to set up (and visualise) a
+<code>replicated_covariates</code> term is to define a matrix with
+<code>nsim</code> columns and <code>ntime</code> rows. Each column in
+this matrix specifies the covariate values/arguments applied to a single
+replicate trajectory, and each row specifies the effects (for all
+replicates) at a single time step.</p>
+<p>One application of <code>replicated_covariates</code> (and the reason
+this approach was developed) is to allow both variation and uncertainty
+in vital rates in a single simulation. With this structure, the input
+matrix can be defined with variation (e.g., representing environmental
+variability) around different mean values (representing uncertainty),
+without having to run multiple simulations.</p>
+<div class="sourceCode" id="cb14"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" tabindex="-1"></a><span class="co"># set up 20 years of covariates, such as proportion of available nesting sites,</span></span>
+<span id="cb14-2"><a href="#cb14-2" tabindex="-1"></a><span class="co">#   but now with a different minimum (and, therefore, mean) value for each replicate</span></span>
+<span id="cb14-3"><a href="#cb14-3" tabindex="-1"></a>nesting <span class="ot">&lt;-</span> <span class="fu">do.call</span>(cbind, <span class="fu">lapply</span>(<span class="fu">runif</span>(<span class="dv">100</span>, <span class="at">min =</span> <span class="fl">0.5</span>, <span class="at">max =</span> <span class="fl">0.8</span>), \(x) <span class="fu">runif</span>(<span class="dv">20</span>, <span class="at">min =</span> x, <span class="at">max =</span> <span class="fl">1.0</span>)))</span>
+<span id="cb14-4"><a href="#cb14-4" tabindex="-1"></a></span>
+<span id="cb14-5"><a href="#cb14-5" tabindex="-1"></a><span class="co"># define the mask</span></span>
+<span id="cb14-6"><a href="#cb14-6" tabindex="-1"></a>covar_mask <span class="ot">&lt;-</span> <span class="fu">reproduction</span>(popmat, <span class="at">dims =</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>)  <span class="co"># assume nesting sites only affect reproduction</span></span>
+<span id="cb14-7"><a href="#cb14-7" tabindex="-1"></a></span>
+<span id="cb14-8"><a href="#cb14-8" tabindex="-1"></a><span class="co"># define a function that links vital rates to the covariates</span></span>
+<span id="cb14-9"><a href="#cb14-9" tabindex="-1"></a><span class="co">#   (dots to soak up any extra arguments passed to other functions)</span></span>
+<span id="cb14-10"><a href="#cb14-10" tabindex="-1"></a>covar_fn <span class="ot">&lt;-</span> <span class="cf">function</span>(x, nests, ...) {</span>
+<span id="cb14-11"><a href="#cb14-11" tabindex="-1"></a>  x <span class="sc">*</span> nests    <span class="co"># really simple function, assume the proportion of successful reproduction</span></span>
+<span id="cb14-12"><a href="#cb14-12" tabindex="-1"></a>  <span class="co">#   attempts is equal to the proportion of nests</span></span>
+<span id="cb14-13"><a href="#cb14-13" tabindex="-1"></a>}</span>
+<span id="cb14-14"><a href="#cb14-14" tabindex="-1"></a></span>
+<span id="cb14-15"><a href="#cb14-15" tabindex="-1"></a><span class="co"># combine this into a covariates term</span></span>
+<span id="cb14-16"><a href="#cb14-16" tabindex="-1"></a>covs <span class="ot">&lt;-</span> <span class="fu">replicated_covariates</span>(covar_mask, covar_fn)</span>
+<span id="cb14-17"><a href="#cb14-17" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" tabindex="-1"></a><span class="co"># create population dynamics object (without density dependence)</span></span>
+<span id="cb14-19"><a href="#cb14-19" tabindex="-1"></a>popdyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(popmat, envstoch, demostoch, covs)</span>
+<span id="cb14-20"><a href="#cb14-20" tabindex="-1"></a></span>
+<span id="cb14-21"><a href="#cb14-21" tabindex="-1"></a><span class="co"># simulate population dynamics</span></span>
+<span id="cb14-22"><a href="#cb14-22" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(</span>
+<span id="cb14-23"><a href="#cb14-23" tabindex="-1"></a>  popdyn,</span>
+<span id="cb14-24"><a href="#cb14-24" tabindex="-1"></a>  <span class="at">nsim =</span> <span class="dv">100</span>,</span>
+<span id="cb14-25"><a href="#cb14-25" tabindex="-1"></a>  <span class="at">args =</span> <span class="fu">list</span>(<span class="at">replicated_covariates =</span> <span class="fu">format_covariates</span>(nesting))</span>
+<span id="cb14-26"><a href="#cb14-26" tabindex="-1"></a>)</span>
+<span id="cb14-27"><a href="#cb14-27" tabindex="-1"></a></span>
+<span id="cb14-28"><a href="#cb14-28" tabindex="-1"></a><span class="co"># plot the population trajectories</span></span>
+<span id="cb14-29"><a href="#cb14-29" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>))</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plot showing 100 simulated trajectories initialised with the same initial conditions. Lines are variable due to environmental and demographic stochasticity and replicate-specific covariates and range from slightly increasing trajectories to complete extinction." /></p>
+</div>
+<div id="adding-or-removing-individuals-from-a-population" class="section level3">
+<h3>Adding or removing individuals from a population</h3>
+<p>Many processes might lead to individuals being added to or removed
+from a population. The <code>add_remove_pre</code> and
+<code>add_remove_post</code> functions are defined generically to
+capture any such process, with the <code>pre</code> version being
+applied prior to reproduction and the <code>post</code> version applied
+following reproduction. Similar to demographic stochasticity, additions
+and removals act on the population state vector (the counts in each
+class) rather than the population matrix (the vital rates). Importantly,
+<code>add_remove_pre</code> is the only way in which the state vector
+can be modified before reproduction.</p>
+<p>Examples of additions include fish stocking and releases of
+captive-bred individuals. Examples of removals include angling or
+predation of individuals, noting that both could also be applied as
+covariates acting on survival rates. A simple example can illustrate the
+general approach.</p>
+<div class="sourceCode" id="cb15"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" tabindex="-1"></a><span class="co"># set up a release of 10 individuals each year into the first age class,</span></span>
+<span id="cb15-2"><a href="#cb15-2" tabindex="-1"></a><span class="co">#   occurring after reproduction</span></span>
+<span id="cb15-3"><a href="#cb15-3" tabindex="-1"></a>captives <span class="ot">&lt;-</span> <span class="fu">add_remove_post</span>(</span>
+<span id="cb15-4"><a href="#cb15-4" tabindex="-1"></a>  <span class="at">masks =</span> <span class="fu">all_classes</span>(popmat, <span class="at">dims =</span> <span class="dv">1</span>),</span>
+<span id="cb15-5"><a href="#cb15-5" tabindex="-1"></a>  <span class="at">funs =</span> \(x) x <span class="sc">+</span> <span class="dv">10</span></span>
+<span id="cb15-6"><a href="#cb15-6" tabindex="-1"></a>)</span>
+<span id="cb15-7"><a href="#cb15-7" tabindex="-1"></a></span>
+<span id="cb15-8"><a href="#cb15-8" tabindex="-1"></a><span class="co"># repeat to remove 2 adults via predation each year, prior to reproduction</span></span>
+<span id="cb15-9"><a href="#cb15-9" tabindex="-1"></a>predators <span class="ot">&lt;-</span> <span class="fu">add_remove_pre</span>(</span>
+<span id="cb15-10"><a href="#cb15-10" tabindex="-1"></a>  <span class="at">masks =</span> <span class="fu">all_classes</span>(popmat, <span class="at">dims =</span> <span class="fu">ncol</span>(popmat)),</span>
+<span id="cb15-11"><a href="#cb15-11" tabindex="-1"></a>  <span class="at">funs =</span> \(x) <span class="fu">ifelse</span>(x <span class="sc">&gt;=</span> <span class="dv">2</span>, x <span class="sc">-</span> <span class="dv">2</span>, <span class="dv">0</span>)</span>
+<span id="cb15-12"><a href="#cb15-12" tabindex="-1"></a>)</span>
+<span id="cb15-13"><a href="#cb15-13" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" tabindex="-1"></a><span class="co"># create population dynamics object (without density dependence)</span></span>
+<span id="cb15-15"><a href="#cb15-15" tabindex="-1"></a>popdyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(popmat, envstoch, demostoch, captives, predators)</span>
+<span id="cb15-16"><a href="#cb15-16" tabindex="-1"></a></span>
+<span id="cb15-17"><a href="#cb15-17" tabindex="-1"></a><span class="co"># simulate population dynamics</span></span>
+<span id="cb15-18"><a href="#cb15-18" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(</span>
+<span id="cb15-19"><a href="#cb15-19" tabindex="-1"></a>  popdyn,</span>
+<span id="cb15-20"><a href="#cb15-20" tabindex="-1"></a>  <span class="at">nsim =</span> <span class="dv">100</span></span>
+<span id="cb15-21"><a href="#cb15-21" tabindex="-1"></a>)</span>
+<span id="cb15-22"><a href="#cb15-22" tabindex="-1"></a></span>
+<span id="cb15-23"><a href="#cb15-23" tabindex="-1"></a><span class="co"># plot the population trajectories</span></span>
+<span id="cb15-24"><a href="#cb15-24" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>))</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plot showing 100 simulated trajectories initialised with the same initial conditions. Lines are variable due to environmental and demographic stochasticity and additions to and removals from the population and range from slightly increasing trajectories to slightly decreasing." /></p>
+</div>
+</div>
+<div id="nomask" class="section level2">
+<h2>What if I don’t want to use masks?</h2>
+<p>The <code>mask</code>/<code>function</code> approach is central to
+<code>aae.pop</code>. This approach allows multiple functions to be
+combined into a single term and makes it easier to keep track of (and
+update) individual functions or masks. A secondary reason for this
+approach is computational. Rarely will any demographic processes act on
+the entire population matrix. When dealing with large matrices (e.g.,
+50-100 classes), it’s much more efficient to pass small parts of the
+matrix than the entire matrix.</p>
+<p>There might be situations where the entire population matrix does
+need to be modified by a given process. This is still supported in
+<code>aae.pop</code> through the <code>all_cells</code>
+<code>mask</code>. However, it isn’t possible to subset the matrix
+within a <code>function</code> using R’s standard <code>[i, j]</code>
+notation. This is because the functions within <code>aae.pop</code>
+receive a flattened (and masked) version of the population matrix, which
+actually looks like:</p>
+<div class="sourceCode" id="cb16"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" tabindex="-1"></a><span class="co"># reproduction mask</span></span>
+<span id="cb16-2"><a href="#cb16-2" tabindex="-1"></a>popmat[<span class="fu">reproduction</span>(popmat, <span class="at">dims =</span> <span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>)]</span></code></pre></div>
+<pre><code>## [1] 2 4 7</code></pre>
+<p>or</p>
+<div class="sourceCode" id="cb18"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" tabindex="-1"></a><span class="co"># transition mask</span></span>
+<span id="cb18-2"><a href="#cb18-2" tabindex="-1"></a>popmat[<span class="fu">transition</span>(popmat)]</span></code></pre></div>
+<pre><code>## [1] 0.25 0.45 0.70 0.85</code></pre>
+<p>or</p>
+<div class="sourceCode" id="cb20"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" tabindex="-1"></a><span class="co"># all elements</span></span>
+<span id="cb20-2"><a href="#cb20-2" tabindex="-1"></a>popmat[<span class="fu">all_cells</span>(popmat)]</span></code></pre></div>
+<pre><code>##  [1] 0.00 0.25 0.00 0.00 0.00 0.00 0.00 0.45 0.00 0.00 2.00 0.00 0.00 0.70 0.00
+## [16] 4.00 0.00 0.00 0.00 0.85 7.00 0.00 0.00 0.00 0.00</code></pre>
+<p>If it’s essential to use <code>[i, j]</code> subsetting inside a
+function, a workaround is to reconstruct the matrix within the function
+by passing the dimensions through the <code>args</code> argument in
+<code>simulate</code>. This might look a bit like:</p>
+<div class="sourceCode" id="cb22"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" tabindex="-1"></a><span class="co"># define a function</span></span>
+<span id="cb22-2"><a href="#cb22-2" tabindex="-1"></a>no_mask_fn <span class="ot">&lt;-</span> <span class="cf">function</span>(x, dim) {</span>
+<span id="cb22-3"><a href="#cb22-3" tabindex="-1"></a>  </span>
+<span id="cb22-4"><a href="#cb22-4" tabindex="-1"></a>  <span class="co"># reconstruct matrix</span></span>
+<span id="cb22-5"><a href="#cb22-5" tabindex="-1"></a>  x <span class="ot">&lt;-</span> <span class="fu">array</span>(x, <span class="at">dim =</span> dim)</span>
+<span id="cb22-6"><a href="#cb22-6" tabindex="-1"></a>  </span>
+<span id="cb22-7"><a href="#cb22-7" tabindex="-1"></a>  <span class="co"># change elements with [i, j] notation</span></span>
+<span id="cb22-8"><a href="#cb22-8" tabindex="-1"></a>  x[<span class="dv">2</span>, <span class="dv">1</span>] <span class="ot">&lt;-</span> <span class="fl">0.6</span> <span class="sc">*</span> x[<span class="dv">2</span>, <span class="dv">1</span>]</span>
+<span id="cb22-9"><a href="#cb22-9" tabindex="-1"></a>  x[<span class="dv">3</span>, <span class="dv">2</span>] <span class="ot">&lt;-</span> <span class="fl">1.25</span> <span class="sc">*</span> x[<span class="dv">3</span>, <span class="dv">2</span>]</span>
+<span id="cb22-10"><a href="#cb22-10" tabindex="-1"></a>  </span>
+<span id="cb22-11"><a href="#cb22-11" tabindex="-1"></a>  <span class="co"># return</span></span>
+<span id="cb22-12"><a href="#cb22-12" tabindex="-1"></a>  x</span>
+<span id="cb22-13"><a href="#cb22-13" tabindex="-1"></a>  </span>
+<span id="cb22-14"><a href="#cb22-14" tabindex="-1"></a>}</span>
+<span id="cb22-15"><a href="#cb22-15" tabindex="-1"></a></span>
+<span id="cb22-16"><a href="#cb22-16" tabindex="-1"></a><span class="co"># set this up as a form of environmental stochasticity</span></span>
+<span id="cb22-17"><a href="#cb22-17" tabindex="-1"></a>envstoch <span class="ot">&lt;-</span> <span class="fu">environmental_stochasticity</span>(</span>
+<span id="cb22-18"><a href="#cb22-18" tabindex="-1"></a>  <span class="at">masks =</span> <span class="fu">all_cells</span>(popmat),  <span class="co"># pass the entire matrix</span></span>
+<span id="cb22-19"><a href="#cb22-19" tabindex="-1"></a>  <span class="at">funs =</span> no_mask_fn           <span class="co"># use the no-mask function</span></span>
+<span id="cb22-20"><a href="#cb22-20" tabindex="-1"></a>)</span>
+<span id="cb22-21"><a href="#cb22-21" tabindex="-1"></a></span>
+<span id="cb22-22"><a href="#cb22-22" tabindex="-1"></a><span class="co"># create population dynamics object (without density dependence)</span></span>
+<span id="cb22-23"><a href="#cb22-23" tabindex="-1"></a>popdyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(popmat, envstoch)</span>
+<span id="cb22-24"><a href="#cb22-24" tabindex="-1"></a></span>
+<span id="cb22-25"><a href="#cb22-25" tabindex="-1"></a><span class="co"># simulate population dynamics</span></span>
+<span id="cb22-26"><a href="#cb22-26" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(</span>
+<span id="cb22-27"><a href="#cb22-27" tabindex="-1"></a>  popdyn,</span>
+<span id="cb22-28"><a href="#cb22-28" tabindex="-1"></a>  <span class="at">nsim =</span> <span class="dv">100</span>,</span>
+<span id="cb22-29"><a href="#cb22-29" tabindex="-1"></a>  <span class="at">args =</span> <span class="fu">list</span>(<span class="at">environmental_stochasticity =</span> <span class="fu">list</span>(<span class="at">dim =</span> <span class="fu">dim</span>(popmat)))</span>
+<span id="cb22-30"><a href="#cb22-30" tabindex="-1"></a>)</span>
+<span id="cb22-31"><a href="#cb22-31" tabindex="-1"></a></span>
+<span id="cb22-32"><a href="#cb22-32" tabindex="-1"></a><span class="co"># plot the population trajectories</span></span>
+<span id="cb22-33"><a href="#cb22-33" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>))</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plot showing 100 simulated trajectories initialised with the same initial conditions. Lines are variable due to environmental stochasticity and all decline consistently towards zero." /></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

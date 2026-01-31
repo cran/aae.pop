@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<meta name="author" content="Jian Yen" />
+
+<meta name="date" content="2026-07-01" />
+
+<title>Models of interacting species</title>
+
+<script>// Pandoc 2.9 adds attributes on both header and div. We remove the former (to
+// be compatible with the behavior of Pandoc < 2.8).
+document.addEventListener('DOMContentLoaded', function(e) {
+  var hs = document.querySelectorAll("div.section[class*='level'] > :first-child");
+  var i, h, a;
+  for (i = 0; i < hs.length; i++) {
+    h = hs[i];
+    if (!/^h[1-6]$/i.test(h.tagName)) continue;  // it should be a header h1-h6
+    a = h.attributes;
+    while (a.length > 0) h.removeAttribute(a[0].name);
+  }
+});
+</script>
+
+<style type="text/css">
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+span.underline{text-decoration: underline;}
+div.column{display: inline-block; vertical-align: top; width: 50%;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+</style>
+
+
+
+<style type="text/css">
+code {
+white-space: pre;
+}
+.sourceCode {
+overflow: visible;
+}
+</style>
+<style type="text/css" data-origin="pandoc">
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+{ counter-reset: source-line 0; }
+pre.numberSource code > span
+{ position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+{ content: counter(source-line);
+position: relative; left: -1em; text-align: right; vertical-align: baseline;
+border: none; display: inline-block;
+-webkit-touch-callout: none; -webkit-user-select: none;
+-khtml-user-select: none; -moz-user-select: none;
+-ms-user-select: none; user-select: none;
+padding: 0 4px; width: 4em;
+color: #aaaaaa;
+}
+pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa; padding-left: 4px; }
+div.sourceCode
+{ }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+code span.al { color: #ff0000; font-weight: bold; } 
+code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.at { color: #7d9029; } 
+code span.bn { color: #40a070; } 
+code span.bu { color: #008000; } 
+code span.cf { color: #007020; font-weight: bold; } 
+code span.ch { color: #4070a0; } 
+code span.cn { color: #880000; } 
+code span.co { color: #60a0b0; font-style: italic; } 
+code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.do { color: #ba2121; font-style: italic; } 
+code span.dt { color: #902000; } 
+code span.dv { color: #40a070; } 
+code span.er { color: #ff0000; font-weight: bold; } 
+code span.ex { } 
+code span.fl { color: #40a070; } 
+code span.fu { color: #06287e; } 
+code span.im { color: #008000; font-weight: bold; } 
+code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } 
+code span.kw { color: #007020; font-weight: bold; } 
+code span.op { color: #666666; } 
+code span.ot { color: #007020; } 
+code span.pp { color: #bc7a00; } 
+code span.sc { color: #4070a0; } 
+code span.ss { color: #bb6688; } 
+code span.st { color: #4070a0; } 
+code span.va { color: #19177c; } 
+code span.vs { color: #4070a0; } 
+code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } 
+</style>
+<script>
+// apply pandoc div.sourceCode style to pre.sourceCode instead
+(function() {
+  var sheets = document.styleSheets;
+  for (var i = 0; i < sheets.length; i++) {
+    if (sheets[i].ownerNode.dataset["origin"] !== "pandoc") continue;
+    try { var rules = sheets[i].cssRules; } catch (e) { continue; }
+    var j = 0;
+    while (j < rules.length) {
+      var rule = rules[j];
+      // check if there is a div.sourceCode rule
+      if (rule.type !== rule.STYLE_RULE || rule.selectorText !== "div.sourceCode") {
+        j++;
+        continue;
+      }
+      var style = rule.style.cssText;
+      // check if color or background-color is set
+      if (rule.style.color === '' && rule.style.backgroundColor === '') {
+        j++;
+        continue;
+      }
+      // replace div.sourceCode by a pre.sourceCode rule
+      sheets[i].deleteRule(j);
+      sheets[i].insertRule('pre.sourceCode{' + style + '}', j);
+    }
+  }
+})();
+</script>
+
+
+
+
+<style type="text/css">body {
+background-color: #fff;
+margin: 1em auto;
+max-width: 700px;
+overflow: visible;
+padding-left: 2em;
+padding-right: 2em;
+font-family: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+font-size: 14px;
+line-height: 1.35;
+}
+#TOC {
+clear: both;
+margin: 0 0 10px 10px;
+padding: 4px;
+width: 400px;
+border: 1px solid #CCCCCC;
+border-radius: 5px;
+background-color: #f6f6f6;
+font-size: 13px;
+line-height: 1.3;
+}
+#TOC .toctitle {
+font-weight: bold;
+font-size: 15px;
+margin-left: 5px;
+}
+#TOC ul {
+padding-left: 40px;
+margin-left: -1.5em;
+margin-top: 5px;
+margin-bottom: 5px;
+}
+#TOC ul ul {
+margin-left: -2em;
+}
+#TOC li {
+line-height: 16px;
+}
+table {
+margin: 1em auto;
+border-width: 1px;
+border-color: #DDDDDD;
+border-style: outset;
+border-collapse: collapse;
+}
+table th {
+border-width: 2px;
+padding: 5px;
+border-style: inset;
+}
+table td {
+border-width: 1px;
+border-style: inset;
+line-height: 18px;
+padding: 5px 5px;
+}
+table, table th, table td {
+border-left-style: none;
+border-right-style: none;
+}
+table thead, table tr.even {
+background-color: #f7f7f7;
+}
+p {
+margin: 0.5em 0;
+}
+blockquote {
+background-color: #f6f6f6;
+padding: 0.25em 0.75em;
+}
+hr {
+border-style: solid;
+border: none;
+border-top: 1px solid #777;
+margin: 28px 0;
+}
+dl {
+margin-left: 0;
+}
+dl dd {
+margin-bottom: 13px;
+margin-left: 13px;
+}
+dl dt {
+font-weight: bold;
+}
+ul {
+margin-top: 0;
+}
+ul li {
+list-style: circle outside;
+}
+ul ul {
+margin-bottom: 0;
+}
+pre, code {
+background-color: #f7f7f7;
+border-radius: 3px;
+color: #333;
+white-space: pre-wrap; 
+}
+pre {
+border-radius: 3px;
+margin: 5px 0px 10px 0px;
+padding: 10px;
+}
+pre:not([class]) {
+background-color: #f7f7f7;
+}
+code {
+font-family: Consolas, Monaco, 'Courier New', monospace;
+font-size: 85%;
+}
+p > code, li > code {
+padding: 2px 0px;
+}
+div.figure {
+text-align: center;
+}
+img {
+background-color: #FFFFFF;
+padding: 2px;
+border: 1px solid #DDDDDD;
+border-radius: 3px;
+border: 1px solid #CCCCCC;
+margin: 0 5px;
+}
+h1 {
+margin-top: 0;
+font-size: 35px;
+line-height: 40px;
+}
+h2 {
+border-bottom: 4px solid #f7f7f7;
+padding-top: 10px;
+padding-bottom: 2px;
+font-size: 145%;
+}
+h3 {
+border-bottom: 2px solid #f7f7f7;
+padding-top: 10px;
+font-size: 120%;
+}
+h4 {
+border-bottom: 1px solid #f7f7f7;
+margin-left: 8px;
+font-size: 105%;
+}
+h5, h6 {
+border-bottom: 1px solid #ccc;
+font-size: 105%;
+}
+a {
+color: #0033dd;
+text-decoration: none;
+}
+a:hover {
+color: #6666ff; }
+a:visited {
+color: #800080; }
+a:visited:hover {
+color: #BB00BB; }
+a[href^="http:"] {
+text-decoration: underline; }
+a[href^="https:"] {
+text-decoration: underline; }
+
+code > span.kw { color: #555; font-weight: bold; } 
+code > span.dt { color: #902000; } 
+code > span.dv { color: #40a070; } 
+code > span.bn { color: #d14; } 
+code > span.fl { color: #d14; } 
+code > span.ch { color: #d14; } 
+code > span.st { color: #d14; } 
+code > span.co { color: #888888; font-style: italic; } 
+code > span.ot { color: #007020; } 
+code > span.al { color: #ff0000; font-weight: bold; } 
+code > span.fu { color: #900; font-weight: bold; } 
+code > span.er { color: #a61717; background-color: #e3d2d2; } 
+</style>
+
+
+
+
+</head>
+
+<body>
+
+
+
+
+<h1 class="title toc-ignore">Models of interacting species</h1>
+<h4 class="author">Jian Yen</h4>
+<h4 class="date">07/01/2026</h4>
+
+
+
+<div id="background" class="section level2">
+<h2>Background</h2>
+<p><code>aae.pop</code> has two built-in functions to define population
+dynamics of multiple, interacting species:
+<code>pairwise_interaction</code> and <code>multispecies</code>. These
+two functions can be used to create an extended <code>dynamics</code>
+object, from which it is possible to <code>simulate</code> the dynamics
+of all species simultaneously. Incorporating multiple species differs
+from a single-population or metapopulation model primarily because the
+different species are no longer assumed to have the same matrix
+structure (e.g., they can differ in number of classes). Note that this
+approach could also be used for multipopulation models of a single
+species if this increased flexibility is required.</p>
+<p>It is important to keep in mind that multispecies models are
+difficult to parameterise due to a lack of knowledge of species
+interactions, especially interactions among specific age or size
+classes. In addition, complex multispecies models (e.g., including
+covariates and other demographic processes) have not been tested
+extensively and the functions and methods are likely to change following
+further testing.</p>
+</div>
+<div id="defining-species-interactions" class="section level2">
+<h2>Defining species interactions</h2>
+<p>The first requirement of a multispecies population model is a
+definition of interactions among species. Without these interactions,
+the simulated population dynamics will be identical to those simulated
+with separate, single-species models. <code>aae.pop</code> assumes that
+all interactions are pairwise, that is, species interactions do not
+depend on the presence or abundance of a third species. Given the
+difficulty of estimating pairwise interactions between species, it is
+unlikely that models with higher-order interactions would be
+reliable.</p>
+<p>Species interactions can be defined with the
+<code>pairwise_interaction</code> function. This function uses the
+<code>mask</code>/<code>function</code> approach introduced in the <a href="including_processes.html">Including processes</a> vignette. The
+<code>pairwise_interaction</code> function requires two additional
+arguments: the population <code>dynamics</code> object for the
+<em>target</em> population (species) and that of the <em>source</em>
+population (species). Here, <em>target</em> refers to the species whose
+vital rates are influenced by the abundances of the <em>source</em>
+species.</p>
+<p>Building the simple model introduced in the <a href="get_started.html">Getting started</a> vignette, consider a three
+species system with the following population matrices:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="co"># define population matrices for three species</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>sp1_mat <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">2</span>,    <span class="dv">4</span>,    <span class="dv">7</span>),  <span class="co"># reproduction from 3-5 year olds</span></span>
+<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 1 to 2</span></span>
+<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="fl">0.45</span>, <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 2 to 3</span></span>
+<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="fl">0.70</span>, <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 3 to 4</span></span>
+<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="fl">0.85</span>, <span class="dv">0</span>)   <span class="co"># survival from age 4 to 5</span></span>
+<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>)</span>
+<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>sp2_mat <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">4</span>),  <span class="co"># reproduction from 3 year olds</span></span>
+<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 1 to 2</span></span>
+<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="fl">0.45</span>, <span class="dv">0</span>)   <span class="co"># survival from age 2 to 3</span></span>
+<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>)</span>
+<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>sp3_mat <span class="ot">&lt;-</span> <span class="fu">rbind</span>(</span>
+<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">2</span>,    <span class="dv">4</span>,    <span class="dv">7</span>,   <span class="dv">10</span>),  <span class="co"># reproduction from 3-6 year olds</span></span>
+<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a>  <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 1 to 2</span></span>
+<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="fl">0.45</span>, <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 2 to 3</span></span>
+<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="fl">0.70</span>, <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 3 to 4</span></span>
+<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="fl">0.85</span>, <span class="dv">0</span>,    <span class="dv">0</span>),  <span class="co"># survival from age 4 to 5</span></span>
+<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a>  <span class="fu">c</span>(<span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="dv">0</span>,    <span class="fl">0.75</span>, <span class="dv">0</span>)   <span class="co"># survival from age 5 to 6</span></span>
+<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a>)</span></code></pre></div>
+<p>We can define population dynamics objects for each species and, with
+these, define some interactions between species 1 and 3 and between
+species 2 and 3:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="co"># define population dynamics objects for each species</span></span>
+<span id="cb2-2"><a href="#cb2-2" tabindex="-1"></a>sp1_dyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(sp1_mat)</span>
+<span id="cb2-3"><a href="#cb2-3" tabindex="-1"></a>sp2_dyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(sp2_mat)</span>
+<span id="cb2-4"><a href="#cb2-4" tabindex="-1"></a>sp3_dyn <span class="ot">&lt;-</span> <span class="fu">dynamics</span>(sp3_mat)</span>
+<span id="cb2-5"><a href="#cb2-5" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" tabindex="-1"></a><span class="co"># define multispecies interactions as masks/functions</span></span>
+<span id="cb2-7"><a href="#cb2-7" tabindex="-1"></a><span class="co"># - species 1 influencing transition probabilities of species 3</span></span>
+<span id="cb2-8"><a href="#cb2-8" tabindex="-1"></a>mask_1v3 <span class="ot">&lt;-</span> <span class="fu">transition</span>(sp3_mat)</span>
+<span id="cb2-9"><a href="#cb2-9" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" tabindex="-1"></a><span class="co"># basic Beverton-Holt function</span></span>
+<span id="cb2-11"><a href="#cb2-11" tabindex="-1"></a>fun_1v3 <span class="ot">&lt;-</span> <span class="cf">function</span>(x, n) {</span>
+<span id="cb2-12"><a href="#cb2-12" tabindex="-1"></a>  <span class="co"># n is the population vector of the source population (sp 1)</span></span>
+<span id="cb2-13"><a href="#cb2-13" tabindex="-1"></a>  x <span class="sc">/</span> (<span class="dv">1</span> <span class="sc">+</span> x <span class="sc">*</span> <span class="fu">sum</span>(n[<span class="dv">3</span><span class="sc">:</span><span class="dv">5</span>]) <span class="sc">/</span> <span class="dv">100</span>) <span class="co"># focus on adults</span></span>
+<span id="cb2-14"><a href="#cb2-14" tabindex="-1"></a>}</span>
+<span id="cb2-15"><a href="#cb2-15" tabindex="-1"></a></span>
+<span id="cb2-16"><a href="#cb2-16" tabindex="-1"></a><span class="co"># - species 3 influencing reproduction of species 2</span></span>
+<span id="cb2-17"><a href="#cb2-17" tabindex="-1"></a>mask_3v2 <span class="ot">&lt;-</span> <span class="fu">reproduction</span>(sp2_mat, <span class="at">dims =</span> <span class="dv">3</span>)</span>
+<span id="cb2-18"><a href="#cb2-18" tabindex="-1"></a></span>
+<span id="cb2-19"><a href="#cb2-19" tabindex="-1"></a><span class="co"># basic Ricker function</span></span>
+<span id="cb2-20"><a href="#cb2-20" tabindex="-1"></a>fun_3v2 <span class="ot">&lt;-</span> <span class="cf">function</span>(x, n) {</span>
+<span id="cb2-21"><a href="#cb2-21" tabindex="-1"></a>  <span class="co"># n is the population vector of the source population (sp 3)</span></span>
+<span id="cb2-22"><a href="#cb2-22" tabindex="-1"></a>  x <span class="sc">*</span> <span class="fu">exp</span>(<span class="dv">1</span> <span class="sc">-</span> <span class="fu">sum</span>(n[<span class="dv">1</span><span class="sc">:</span><span class="dv">2</span>]) <span class="sc">/</span> <span class="dv">50</span>) <span class="sc">/</span> <span class="fu">exp</span>(<span class="dv">1</span>) <span class="co"># focus on juveniles</span></span>
+<span id="cb2-23"><a href="#cb2-23" tabindex="-1"></a>}</span>
+<span id="cb2-24"><a href="#cb2-24" tabindex="-1"></a></span>
+<span id="cb2-25"><a href="#cb2-25" tabindex="-1"></a><span class="co"># combine masks and functions into pairwise_interaction objects</span></span>
+<span id="cb2-26"><a href="#cb2-26" tabindex="-1"></a>sp_int1v3 <span class="ot">&lt;-</span> <span class="fu">pairwise_interaction</span>(sp3_dyn, sp1_dyn, mask_1v3, fun_1v3)</span>
+<span id="cb2-27"><a href="#cb2-27" tabindex="-1"></a>sp_int3v2 <span class="ot">&lt;-</span> <span class="fu">pairwise_interaction</span>(sp2_dyn, sp3_dyn, mask_3v2, fun_3v2)</span></code></pre></div>
+</div>
+<div id="simulating-multispecies-dynamics" class="section level2">
+<h2>Simulating multispecies dynamics</h2>
+<p>Once pairwise interactions are defined, the <code>multispecies</code>
+function can be used to compile a dynamics object that can be passed to
+<code>simulate</code>. Note that this function only sees the pairwise
+interaction objects, so a <code>multispecies</code> dynamics object will
+only include those species that interact directly with another
+species.</p>
+<p>Simulation of multispecies dynamics is very similar to the
+single-species case. Some key exceptions are that initial conditions and
+covariates (if provided) must be lists, with one element for each
+species. A single set of initial conditions will still work if all
+species have the same number of classes, in which case each species is
+assumed to have the same initial conditions. Providing species-level
+arguments for other processes is not currently possible but is a focus
+of future development. In the simplest case, multispecies dynamics can
+be simulated with default initial conditions and no additional
+arguments:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="co"># compile a multispecies dynamics object</span></span>
+<span id="cb3-2"><a href="#cb3-2" tabindex="-1"></a>multisp_dyn <span class="ot">&lt;-</span> <span class="fu">multispecies</span>(sp_int1v3, sp_int3v2)</span>
+<span id="cb3-3"><a href="#cb3-3" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" tabindex="-1"></a><span class="co"># simulate</span></span>
+<span id="cb3-5"><a href="#cb3-5" tabindex="-1"></a>sims <span class="ot">&lt;-</span> <span class="fu">simulate</span>(multisp_dyn, <span class="at">nsim =</span> <span class="dv">100</span>)</span></code></pre></div>
+<p>In this case, the <code>simulate</code> function returns a list with
+one element for each species. These individual elements can be handled
+in the same way as single-species models, but <code>aae.pop</code> can
+also work directly with the multispecies output. For example, the
+<code>plot</code> function for a multispecies <code>simulation</code>
+object will plot all species in separate plots by default, and takes an
+optional <code>which</code> argument that specifies which species to
+plot:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="co"># plot</span></span>
+<span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">which =</span> <span class="dv">1</span>, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>), <span class="at">main =</span> <span class="st">&quot;Species 1&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plots showing 100 simulated population trajectories for each species. Lines show Species 1 ranging from slight declines to slight increases, rapid extinction of Species 2, and stable abundances of Species 3 through time." /></p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="co"># plot</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">which =</span> <span class="dv">2</span>, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>), <span class="at">main =</span> <span class="st">&quot;Species 2&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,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" alt="Line plots showing 100 simulated population trajectories for each species. Lines show Species 1 ranging from slight declines to slight increases, rapid extinction of Species 2, and stable abundances of Species 3 through time." /></p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="co"># plot</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="fu">plot</span>(sims, <span class="at">which =</span> <span class="dv">3</span>, <span class="at">col =</span> <span class="fu">alpha</span>(<span class="st">&quot;#2171B5&quot;</span>, <span class="fl">0.4</span>), <span class="at">main =</span> <span class="st">&quot;Species 3&quot;</span>)</span></code></pre></div>
+<p><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAASAAAAEgCAMAAAAjXV6yAAAAyVBMVEUAAAAAADoAAGYAOjoAOmYAOpAAZrYicrYjcrYlc7YndbcreLkyfLs6AAA6ADo6AGY6OgA6Ojo6OmY6ZpA6ZrY6kLY6kNs+hL9RkMVmAABmADpmOgBmOjpmkLZmkNtmtrZmtttmtv9xpM+QOgCQOmaQZgCQZjqQkGaQttuQtv+Q2/+mxuG2ZgC2Zjq2Zma2kGa225C227a229u22/+2/9u2///bkDrbkGbbtmbbtpDb27bb/7bb////tmb/25D/27b//7b//9v////acvApAAAACXBIWXMAAA7DAAAOwwHHb6hkAAAUI0lEQVR4nO2dC4PbxnHHKUc2Xntuk7i3e66TWqskTgSmaZ2aTVtRusP3/1Cdx2KxAEEMQIKiSM3f9pkkSIjz07x2sYvbNKpJba79BT53KSBBCkiQAhKkgAQpIEEKSJACEqSABCkgQQpIkAISpIAEKSBBCkiQAhKkgAQpIEEKSJACEqSABCkgQQpIkAISpIAEKSBBCkiQAhKkgAQpIEEKSJACEnQ1QC9/++fN5tVv/z7vzW83X7+ffMfHP8HZfjf9npN0LUBgMunVm5nvngb0/ERn+2adL5fqWoB2m6CvflnpdD/ij1m4F+lagLabVz9CYLwlm7abr/7zh83mNcXby1/Br75jf/kHhOGvfowelBz6716Avvzt13D8w8NdASLXAZse8UmIt3cxWF7/0sTXHwOg5NBuxP1etnSClXXFEHv1u5/DEwDx1d+bf1AO2eJD5rbfbP7l/ccnwMCAukOA6pv3+IHH7ozw7tfr87l2kn79ZwyYLScP9CowHY3eoXOwl+1++zN7UHIIKL3+eXBGdKrv1v+i1+uDML+EgAnxtoMQAdPbcEtKFz3sHwL9alDW/+ch9aiVdM1G8eV/f3powwoBQZC82W9SCm3ZJkDJoebjv/Kjv/ROuF2pJqa6EqAP7V/2toul1oPaSjTiQUmR+vgTemC/O7ojQJBPXv3+PUUFAUpzUOz22N79b/4cc1C/EXz5Ywvk4w8Pj/QBod8+QVdvFDnE0ioGDRKULjAVYuq795hu3rRVrD1E9Q3jLACB4xB3/aq2kq491CAf2CaPQ7NDHc22Rdjrg/DQX7vGiRQS+PoOdMXBKlUxLkQQS/8Fg01ujD/+6aF9yJ3072M6Sg7Rp3/TDXU//nBng9WeLpFc15ICEqSABCkgQZ8FoM9ZCkiQAhKkgAQpIEEKSJACEqSABCkgQQpIkAISpIAEKSBBCkiQAhKkgAQpIEEKSJACEqSABCkgQQpIkAISpIAEKSBBCkiQAhK0MqD7462ABCkgQQpI0MUA1eue+GpSQIIUkKCLAfLrnvhquhggdycupIAEKSBBlwPk1z3ztSQDom0ntItm3+4e2W+ObZ9NALlVvt/VJQJ6eQssdrhRaQ8P8L/uwdTpvhhAHx5wr9sOdx7TnjXcmxQeTJ7OfCmAWHvcLBlIxQdTp6vt/QF6xr182/E9e1vg8i0G1T55MHW62vr6LupYBwicZIcbQ8cI7SFLc9aBn/FBcpao9pXamDsDhJkFAI2Gzr7N0ccAHZ6uNs76C3zfT65o0fPTGwI0Ejp7qvLLQgzw3Bmg1oO2Bxtjd9wFLUvSrnL3kaaHOWh3cIeZ9pVlZd4VgOgeklC/io10yB8e2qy9qFF0uTP3Bmhcu26H+q7lt5OHGgjIJoBultWlBqsutzbN0jebjxJAW7obxHk3d4inM5m1xncH7gAQl6/np7PuJNcDVCVUqnPOek31+iDUeH+z+HRVZusiAVT6M856TfX6INR4f7P4dGVmmrwDVJf2jLNeU12Icb/TVfXzTgeA6qKD4kpzzmmvqCRJ0y1mzrzRXjxdlhlfdHXeluVZ572eLlXms6yyhYmAqqq80U7ocoAMeE2EUppbzdIdoPaeUOsk6SyzpckjoMznN9oJJX3QGndgST2oKgsfn/qiX8Z8cyNK+qA1bpCWACrKLPfxqa1600P+ZvzpoFFc6XSQpIFR6zV15nqAal/75gryqGUfSRrFNe5W3Z6uzohQC8jlpSsTp/H1pS+b+VHhN1tYTZMJs+M3Y/7wT5ie+C593zRzrqwiINMBsnlpk14a8KTTjWs0ACMowskPtOzESYhtjlWx5ye+9/O3AcqMCTMEVAKg8G1MVtqimz9z3psEl+/PrPVM6NmamD7qGweCA/wT5Ugnh9hxgb/wvWgDujlTrj7L8hycKNhaFllZxuUMtfXexhiD7w85OzpU7++/tQ/fBnmLIHQecoiie9LS8N2B8MedHGLHtN88MppdQDJn0h4AFQCoCt8my4uyilHlnfUuzoU4VzvEFI6h7bUjMzCVJ+Y3KYTgEtE3eu6U0OhguXM9qI2xseti9Nr217zMY85lHwcehGnIRUCFjVGFc42ufQbx5QOkhl0GvYk8B/FEKNH6jkbTOhE/CAf6NHz6UT52KqDt1+/BR9g9xgA9P+GM2ja5xJqcZXhlFQAVBaShFhAkJOiE2owEjlW3KYnCrQ6eg65T08oQgsMO5HuBFmiMoAi8CHPv2Kn5uQ8IG8U9XlkduWFs4i3wcM6VVUc5um2EanxWVqE79JUF+w1HnPPWwg/8By1wtYXsVDMi9KboMtFF0uwy8I2EyMh3O7uKvaFyziX9KCDwsDkhZiHEwIPyCAjyURm828IYFtIQXRUCo3GiCGyynvmgrRB2NZrpfAiJcTRTtXukpJ0JCGvT8/fvREDfvpuTpCtuFHPT4gJvMpZx2QJiwBqDZcm1V/Dx790jH3ri2XuYaKSTmt5xGKExgNfx7JXIhYDI4u3j8RBjLvtkJdXE6Si+4F+eqzcIKPMVF/qqIj8pIC/XzoSMXFugUHsbzOWoSW2XOfReHcnprU4FhCY/P43OdoQqhkhw/dCMRjHnMp/xX3tFHlRYSjs+xzoFHmTBhazBcEPzbU2hRXUMUzTj8eNoRvwjpqEBlDOiawjouEKI4Q3CqcbJV1Z5pAGttAu4MCdZqvq2qA38MM7A14duCEs85x+MuWAS9XNYxlIr2fR60NuMoDhqyAmULjSjiCMNbKW5HcyoKyotLmeoTQl13ZgShmOQqSGq0GEAkQt8MEkTooMyldayztIRkw8dLMA0qFMsigOxtWYUEQm6EAGqGVAOUYVppkLnMeBCUMosRhU10uBKbbMDQZfmi5hXhn9Ympx6MKETNX1ZFr3xNIvaZVJHcsvS01HVwjijrEs5GoZjBAhcB/4tCkjVtYF/GocvQ5iRzzSMhWOGx6cpkBhJ0R/MIQ0TXY2xhFerqipRJwJq54PGqthJgHKHgNChDeWgDAFBX1hZU0GEZQZHGJCKXeUN9ETBYzwbSINK4AHvNDHvgIU9l4iohk4DFAr4G6C326g2Nk8EtO6lZ+qiMcRwPM9VHqIMjMXqVWICyksYcEACcmUNREyFCRleMGgrIgLTIRht6gPwAIxmx8DnAKFsZVNNNZEnj8XaS8+HS/DOAYTDLmqKsO5nBYYFhFcJWajI0A4HQ47KoqMAIXCZCtzEopMZXPvA5rL5DAjodI4RU88oh05diBHfEwGFGcXdajkoN9D+wAAMUlDJIzN4hmm5KmCUnxc59T0lDe2BVI64KltRD23REAvH0K3gABNJe6IAgVNU51QRxWAgu0qjSKXszN9tknoQx5iDzhAbIvIg+N7GFXnhqiyvcnSA3EF/jeN5W2AqMhRgOEQDt6lxSGuNb4mkphtOTjHqRsavvQIfj9uFqygu2QchIGs4R3uc/MgKD7WryMAmeFZA8SogXGDgAQbD65ByYGgGPGC4TxM8xpJJhIKLkz82mu+h4LjMSZCo8lQnV7FVAdUYYQWOMGzZlDTmKHH0WmAHlEN6sjnNUjsACC1RhSWqwdGY8WgexhT6GhWnbuyQcsEcBOZylsoH4qwVmYVc1eb7UwGteem5xnEqjlYzW9U47wElnueEnK+wtkGZx0xdQkouS1/khqZgsbnGyoT/RxhUqHLb1vGUARwAvo5LWM+j0oQUH2B6bp+cCmjNS88eJxMLmgWq6gwbIvoB2dmiK5XQIGJCqkpTlRZdBWqaRSxlgSiKkvBkwA5U4JgFUlrBmGIUWdtvEblKVWZM4SPujDnpVS89I6CKCldeuoymg6CuwwPjC8jVJdTxPMPMXGXU3cA3z2oscFjmwUZL87WeMnDF0cLpeNT64ChdAkrn13rvIp0MaMVLzy5UeYytgkIMAgeTEPw9UzGra0jV6DGZx3kP6K2rDLwKyjxlnwozsq2il7BvsOmdS6TTG4ccbExAA50IaOrSc5hlnL9nFYu6Y0BVRkkahhbYSochLLbMOFlExHBaGgcVgIcaREIETKyJhkYnSrOLTT3myGTRmE4ENHHpOVxZXbAVwWADRP0Pdj8MyOHsR1HiJUWcAaLoIig4Sm1b5YoGWI4QtcMt9o849pqttMteoVE8fuk5XFldspklx6vOpuDuOXCy8ACQYI6GL+mwoYZihO0gzhLVHEpsD84ndkD86MzqwOoRne41o4COqr2yumQ7FCZl70qeRwyRVhiDr2KgAQALLgQlnlogmnSFl2jag03zviPQ9Cd8OjhHCUzDWxtQ007aL9hQhw1QbUuaeOVUBFULOyCo51WGaztKR7MXGV9SbnDIxQ0dGRjwsN2RS7Re9p5u3r7XFZzTKE6s7mAYS/as4tiirg0v8aAQcyaDYTzwMiXOJVa5xYnXsgI7rCMG7BQND0DrMEodmtvzo/ikR2DQJdoDnQgoZbEY0PB0BIguh+Ulz5Z5m5V1QbGGXxtG+DhHhq0QTmC0135qnIWNbXFNcxuVb+cH0xmwYR/Uo+P66r3j9E46aCz5nhJijW8cd4oEqIGAczRDVJjSQ23PeHoV5+9rNL2hzOMM244Z2pm01Yv1Pm1yxgjET/AUK8+qFVHVwm01B4DGDD8lSeNKBPKYAmOswsbH1rRMCPzAeXQhh7ULqnxZYN+DqxhsRY7Co/dkjie1u/MgthjMBxRFqjjmcO0VkGVQJgGNbgtfWuYZEIVUSEE49QOVHpKOKXGEDgkKZ+QNPM9xCFZwzvAwdoWRbNXOr1bsBkyDn3YMYgJaXJoWaAhodL/YfmmjyIDayWhO2ZCmjYXiBeNTB9FV4wQsoCotLxwDRDD2KEpKRRVN4oSEis+JxpmmntYTHVSxsSnFEHbz96xC9eoDglYQh+zQ/kBqMDRBDyNXV8N4veZFnBCQ4Efdt19oyXgH2ctUF+yDFp8O17fWXMaoWczoW1seoBd0xctBp12agha5+DDFjD+52LfqDBqMHQaF6mAJ3rkN9NCitRQBYeFufMYj+czw3yuM8C3kE17U0jhISYbuVNVdHqRuMfTRdRiDRgKpe6z7tWWLUCtO2mNMYbNX0BKGKqPWz4FH+bKw1IjwBWfbxEU/uJwqrgc+ZSEPn2aGTrKoWfeyD+Ro+rZlBt0zAqp5GS/wcrgXGi+bckDVMdt4xtM3oGfQ+bafA2jNC4d1ANSYPK+y3Ba8ngWiKqOFikSlwUUcvonXupoWz9DiWebP8p0zF3Gud+nZMSCsTBWugqFF0ORCJS+Jon9RfuAfveI1z+iTTV9iUbPu4oUyAoKUnJcmAMKAqn0dnIYGpE3PxPjzwkYv0UWWv2QECBjASKuocteGCk2UxWmLQa/zuRAZ6CILqHDs1TAgaIptzCWNS/etfJ5AhrpIHxT2QWGW9jiWiIt20x7wRnQA6OUPa3iQD89d7axL8+4Z576OBoBglLVKiLUgaC7wjPNdXymg/Vp3XuAcjapvJdUc1WA0f+7l5yGg5tYdqAW0pd2o09fn5+9ZTQDdYtrpqS3zb/h/U4Dm71ntAbpxBQ/az/Cg+XtW7xBQw1E2mYPm71m9T0CcZCaq2Pw9q/cKqOm2gI9owZ7V7GZv6Xaow6HGv082irP2rMZG+g60dCw2a89qduOlPdViQHP2rN5RCloAaMGe1S8T0II9q18ooPl7Vr9UQLNPd6s3lRzTRQDdzA3KZugigPy6J72qLgLojtogBSRJAQm60I7D+5ECEqSABCkgQWsDuhldCdCMMwrHzzt87sfX+MS5Z1RA5x1XQArovOMKSAGdd1wBKaDzjt8/oDuTAhKkgAQpIEEKSJACEqSABCkgQQpIkAISpIAEKSBBCkjQyoCOb3NBDW83mIrulPp4/Bw7+R6FvKN99PicjTjjWhfQxOrFpjm43WCql7fwyg5NGD8HLqoVbj2zp9tGjB+fsxFnXKsCmlr/eni7wZ7i2uLxw7TNBneuH/8jwEkA0JHjczbijGtVQFMrqA9vNzj2nldTq7AR0PHDu6//CICOHJ+zEWdc6wKaWIPftEem3rSdvEMa3lfk6GE4gDnoyPE5G3HGtSqgqV0cdLx3N72R45vRrTLtwc3j8U9j7CCg8eNTG3EEfU6A9m2OPnKOl7dfvz92GO+ocRxQ/OOvDOi8EON7Y0ydA1PU+GF6eSLE+E3TG3HG9emSdDO83eDg4I67oKlzoIVHknBY1HLsOH98eiPOuD5hmR/ebrCvXbhb81QXIOyk2R4t87M+Pq5P2SgObzeY6sNDu112/BzR+Ik/Ynu8UZyzEWdcKw81jm9zQQ1vN9j/IApfHz/HjJ00PNQ4+ePj0sGqIAUkSAEJUkCCFJAgBSRIAQlSQIIUkCAFJEgBCVJAghSQIAUkSAEJUkCCFJAgBSRIAQlSQIIUkCAFJEgBCVJAghSQIAUkSAEJujag5b/UbP9mpV/9Pk9XBkSLXl7eLliv8ynhoK4LiNftTP6u+6G+LEDtb3vb0bovXoj6/PRvT7xUpX3h+59wgTUvYPnwABH5fwRpP3z/RXRVQO1vxSPRIt+HRzAY19yH//gFWqL6Db8FPYi8CH/lIP5W2Pj+y+iqgNJw4V9Zsf/qF3oAsdd/4fn7dxyRLSCGu3/1rn3/hb7jZwAIY6ddoEtg3tCR/guo/WbTAWIkyfsv9B2vDCiEGK5gbtepRkC9F+j3Vv3HwxAQPLpnQDFJxyXeTbA1elD7AvH4cADozj0opg7KNMHE1uD+C7xIfzOag+4YUFg9vt2EEtVsE4N7L7DzbB4pLAdV7J4B8VAjrg7GR53B6Qu8fBdwAc1hH3TXgD57KSBBCkiQAhKkgAQpIEEKSJACEqSABCkgQQpIkAISpIAEKSBBCkiQAhKkgAQpIEEKSJACEqSABCkgQQpIkAIS9P+IlNb96w24OQAAAABJRU5ErkJggg==" alt="Line plots showing 100 simulated population trajectories for each species. Lines show Species 1 ranging from slight declines to slight increases, rapid extinction of Species 2, and stable abundances of Species 3 through time." /></p>
+</div>
+
+
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
